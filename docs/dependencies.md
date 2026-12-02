@@ -91,10 +91,6 @@ Note this app never executes sharp: `next.config.ts` sets `output: "export"` wit
 
 **Do not override `minimatch` to a newer major.** With minimatch 10 `npm run lint` dies with `The requested module 'minimatch' does not provide an export named 'default'`: `@eslint/eslintrc` and `@eslint/config-array` do `import minimatch from "minimatch"`, and the newer majors have no default export. It clears when `eslint` 10 lands, which is on the hold list behind Next 16.
 
-### TRAP: compression pinned exactly by serve
-
-`serve` (the e2e static server) pins `compression` to exactly `1.8.1`, so GHSA-vc2v-76pw-4v95 (high, fixed in 1.8.2) cannot move without a `serve` release. No override against an exact parent pin. Exposure: dev only, `serve` hosts the local build on loopback for Playwright and never ships. Recheck each pass: `npm view serve dependencies.compression`.
-
 ---
 
 ## Cargo run (steps)
@@ -139,6 +135,6 @@ cargo build                           # compiles + links the app_lib; needs the 
 
 **Held on their current major on purpose:** typescript 5.x · tailwindcss 3.x · tailwind-merge 2.x · next 15.5.x · eslint 9.x · eslint-config-next = next.
 
-**Residual, upstream-gated, do not chase:** `glib` 0.18.5 RUSTSEC unsoundness, capped by Tauri 2.x on gtk-rs 0.18 (re-proved on tauri 2.12.5: `cargo update -p glib --precise 0.20.0` fails at `gtk v0.18.2 <- tauri`); recheck when Tauri releases on gtk-rs 0.20. `minimatch` 3.x and `compression` 1.8.1: the two npm traps above.
+**Residual, upstream-gated, do not chase:** `glib` 0.18.5 RUSTSEC unsoundness, capped by Tauri 2.x on gtk-rs 0.18 (re-proved on tauri 2.12.5: `cargo update -p glib --precise 0.20.0` fails at `gtk v0.18.2 <- tauri`); recheck when Tauri releases on gtk-rs 0.20. `minimatch` 3.x: the npm trap above.
 
 **Last pass (v1.1.1 + security sweep):** next and eslint-config-next 15.5.28 · react/react-dom 19.3.1 · vite 8.3.5 · vitest 5.0.5 · undici 8.12.3 · sharp override floor 0.35.5 · motion 13.5 (replaces the legacy `framer-motion` package; imports are `motion/react`) · everything else `npm update --before <7 days ago>`; Cargo: `cargo update -p tokio --precise 1.54.1` only (Cargo has no release-age filter, so a cooldown pass moves just the advisory crate). Not taken, majors outside the hold list: motion 14.
